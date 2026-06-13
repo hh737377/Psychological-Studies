@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الدراسات النفسية التفاعلية</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: linear-gradient(135deg, #1a3a5c 0%, #0d6efd 100%);
+  min-height: 100vh;
+  direction: rtl;
+}
+.app { max-width: 900px; margin: 0 auto; padding: 16px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Welcome */
+.welcome-card {
+  background: white; border-radius: 20px; padding: 48px 32px;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin-top: 40px;
+}
+.welcome-icon { font-size: 72px; margin-bottom: 16px; }
+.welcome-title { font-size: 2rem; color: #1a3a5c; font-weight: 800; margin-bottom: 8px; }
+.welcome-subtitle { font-size: 1.05rem; color: #555; margin-bottom: 24px; line-height: 1.8; }
+.subject-info { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+.badge { background: #e8f4ff; color: #0d6efd; border-radius: 20px; padding: 6px 16px; font-size: 0.85rem; font-weight: 700; border: 1px solid #b3d4ff; }
+.btn-start {
+  background: linear-gradient(135deg, #0d6efd, #0a58ca); color: white;
+  border: none; border-radius: 50px; padding: 16px 48px; font-size: 1.2rem;
+  font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(13,110,253,0.5); }
+
+/* Index */
+.index-card { background: white; border-radius: 20px; padding: 32px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin-top: 24px; }
+.index-title { font-size: 1.6rem; color: #1a3a5c; font-weight: 800; margin-bottom: 24px; text-align: center; }
+.section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.section-btn {
+  background: linear-gradient(135deg, #f8f9ff, #e8f0fe); border: 2px solid #cdd8f0;
+  border-radius: 16px; padding: 20px 16px; cursor: pointer; transition: all 0.3s; text-align: center;
+}
+.section-btn:hover { border-color: #0d6efd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(13,110,253,0.2); }
+.section-btn.done { border-color: #28a745; background: linear-gradient(135deg, #f0fff4, #d4edda); }
+.section-icon { font-size: 30px; margin-bottom: 8px; }
+.section-name { font-size: 0.95rem; font-weight: 700; color: #1a3a5c; }
+.section-count { font-size: 0.82rem; color: #777; margin-top: 4px; }
+.section-progress { width: 100%; height: 5px; background: #e0e0e0; border-radius: 3px; margin-top: 10px; }
+.section-progress-bar { height: 5px; background: linear-gradient(90deg,#0d6efd,#9c27b0); border-radius: 3px; transition: width 0.5s; }
+
+/* Quiz header */
+.quiz-header {
+  background: white; border-radius: 16px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15); flex-wrap: wrap;
+}
+.btn-back { background: #f0f0f0; border: none; border-radius: 10px; padding: 8px 16px; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: #333; }
+.btn-back:hover { background: #e0e0e0; }
+.section-title-bar { font-size: 1rem; font-weight: 700; color: #1a3a5c; flex: 1; }
+.score-display { font-size: 0.9rem; font-weight: 700; color: #0d6efd; white-space: nowrap; }
+
+/* Nav dots */
+.quiz-nav {
+  background: white; border-radius: 12px; padding: 10px 14px;
+  margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.nav-label { font-size: 0.82rem; color: #666; font-weight: 700; white-space: nowrap; }
+.nav-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.nav-dot {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #ddd;
+  background: white; cursor: pointer; font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: #666;
+}
+.nav-dot.current { border-color: #0d6efd; background: #0d6efd; color: white; }
+.nav-dot.correct { border-color: #28a745; background: #28a745; color: white; }
+.nav-dot.wrong { border-color: #dc3545; background: #dc3545; color: white; }
+
+/* Question card */
+.question-card {
+  background: white; border-radius: 20px; padding: 28px 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1); margin-bottom: 14px;
+}
+.q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+.q-number { font-size: 0.82rem; color: #888; font-weight: 700; }
+.q-section-tag { font-size: 0.75rem; background: #e8f4ff; color: #0d6efd; border-radius: 20px; padding: 3px 12px; font-weight: 700; }
+.q-text {
+  font-size: 1.15rem; font-weight: 700; color: #1a3a5c; line-height: 1.75;
+  margin-bottom: 22px; border-right: 4px solid #0d6efd; padding-right: 14px;
+  background: #f8fbff; padding: 14px 18px 14px 14px; border-radius: 10px;
+}
+
+/* Choices */
+.choices { display: grid; gap: 10px; }
+.choice-btn {
+  border: 2px solid #e0e8f0; background: #fafbff; border-radius: 12px;
+  padding: 14px 18px; text-align: right; cursor: pointer; font-size: 1rem;
+  font-weight: 600; color: #333; transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+  width: 100%;
+}
+.choice-btn:hover:not(:disabled) { border-color: #0d6efd; background: #e8f4ff; color: #0d6efd; transform: translateX(-2px); }
+.choice-btn.selected { border-color: #0d6efd; background: #e8f4ff; color: #0d6efd; }
+.choice-btn.correct { border-color: #28a745 !important; background: #d4edda !important; color: #155724 !important; }
+.choice-btn.wrong { border-color: #dc3545 !important; background: #f8d7da !important; color: #721c24 !important; }
+.choice-btn.reveal { border-color: #28a745 !important; background: #d4edda !important; color: #155724 !important; }
+.choice-btn:disabled { cursor: default; }
+.choice-letter {
+  width: 30px; height: 30px; border-radius: 50%; background: #e8e8e8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 800; flex-shrink: 0; color: #555;
+}
+
+/* Feedback */
+.feedback {
+  border-radius: 12px; padding: 14px 18px; margin-top: 16px;
+  font-size: 1rem; font-weight: 700; display: none; align-items: center; gap: 10px;
+}
+.feedback.correct { background: #d4edda; color: #155724; border: 2px solid #28a745; display: flex; }
+.feedback.wrong { background: #f8d7da; color: #721c24; border: 2px solid #dc3545; display: flex; }
+
+/* Actions */
+.q-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-check {
+  background: #0d6efd; color: white; border: none; border-radius: 10px;
+  padding: 11px 26px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-check:hover { background: #0a58ca; }
+.btn-check:disabled { opacity: 0.4; cursor: default; }
+.btn-prev, .btn-next {
+  border: 2px solid #0d6efd; border-radius: 10px;
+  padding: 11px 22px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-prev { background: white; color: #0d6efd; }
+.btn-prev:hover { background: #e8f4ff; }
+.btn-next { background: #0d6efd; color: white; }
+.btn-next:hover { background: #0a58ca; }
+
+/* Results */
+.results-card {
+  background: white; border-radius: 20px; padding: 40px 28px;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin-top: 32px;
+}
+.results-icon { font-size: 80px; margin-bottom: 16px; }
+.results-title { font-size: 1.6rem; color: #1a3a5c; font-weight: 800; margin-bottom: 6px; }
+.results-score {
+  font-size: 3.5rem; font-weight: 900; margin: 20px 0;
+  background: linear-gradient(135deg, #0d6efd, #9c27b0);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 20px 0; }
+.result-item { background: #f8f9fa; border-radius: 14px; padding: 16px 10px; border: 2px solid #e8e8e8; }
+.result-item-val { font-size: 1.8rem; font-weight: 900; }
+.result-item-label { font-size: 0.78rem; color: #666; font-weight: 600; margin-top: 4px; }
+.val-correct { color: #28a745; } .val-wrong { color: #dc3545; } .val-pct { color: #0d6efd; }
+.btn-restart {
+  background: linear-gradient(135deg, #0d6efd, #0a58ca); color: white;
+  border: none; border-radius: 50px; padding: 13px 34px; font-size: 1.05rem;
+  font-weight: 700; cursor: pointer; margin: 8px; transition: all 0.3s;
+}
+.btn-restart:hover { transform: translateY(-2px); }
+.btn-index {
+  background: white; color: #0d6efd; border: 2px solid #0d6efd;
+  border-radius: 50px; padding: 13px 34px; font-size: 1.05rem;
+  font-weight: 700; cursor: pointer; margin: 8px; transition: all 0.3s;
+}
+.btn-index:hover { background: #e8f4ff; }
+
+@media (max-width: 600px) {
+  .welcome-card, .index-card, .results-card { padding: 24px 16px; }
+  .welcome-title { font-size: 1.5rem; }
+  .question-card { padding: 18px 14px; }
+  .q-text { font-size: 1rem; }
+  .choice-btn { font-size: 0.9rem; padding: 11px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Welcome -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-card">
+    <div class="welcome-icon">🧠</div>
+    <div class="welcome-title">الدراسات النفسية</div>
+    <div class="welcome-subtitle">
+      منصة اختيار من متعدد — جميع الأسئلة على شكل تعريف أو وصف تختار له المصطلح الصحيح<br>
+      <strong>108 سؤال</strong> موزعة على 9 أقسام
+    </div>
+    <div class="subject-info">
+      <span class="badge">الوحدة الثالثة: الدوافع والانفعالات</span>
+      <span class="badge">الوحدة الرابعة: التعلم والذكاء</span>
+    </div>
+    <button class="btn-start" onclick="showIndex()">ابدأ المراجعة ←</button>
+  </div>
+</div>
+
+<!-- Index -->
+<div id="screen-index" class="screen">
+  <div class="index-card">
+    <div class="index-title">📋 أقسام المنصة</div>
+    <div class="section-grid" id="section-grid"></div>
+  </div>
+</div>
+
+<!-- Quiz -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <button class="btn-back" onclick="showIndex()">← الفهرس</button>
+    <div class="section-title-bar" id="quiz-section-title"></div>
+    <div class="score-display" id="score-display">✅ 0 | ❌ 0</div>
+  </div>
+  <div class="quiz-nav">
+    <span class="nav-label">الأسئلة:</span>
+    <div class="nav-dots" id="nav-dots"></div>
+  </div>
+  <div id="question-container"></div>
+</div>
+
+<!-- Results -->
+<div id="screen-results" class="screen">
+  <div class="results-card">
+    <div class="results-icon" id="results-icon">🏆</div>
+    <div class="results-title" id="results-title">نتيجة القسم</div>
+    <div class="results-score" id="results-score">0/0</div>
+    <div class="results-grid">
+      <div class="result-item"><div class="result-item-val val-correct" id="r-correct">0</div><div class="result-item-label">✅ صحيح</div></div>
+      <div class="result-item"><div class="result-item-val val-wrong" id="r-wrong">0</div><div class="result-item-label">❌ خاطئ</div></div>
+      <div class="result-item"><div class="result-item-val val-pct" id="r-pct">0%</div><div class="result-item-label">📊 نسبة الإنجاز</div></div>
+    </div>
+    <div>
+      <button class="btn-restart" onclick="restartSection()">🔄 إعادة القسم</button>
+      <button class="btn-index" onclick="showIndex()">🏠 الفهرس</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ========== DATA ==========
+const sections = [
+  {
+    id:0, icon:'❓', name:'ماهية الدوافع وأنواعها',
+    questions:[
+      {q:'حالة داخلية جسمية أو نفسية لدى الفرد تجعله يقوم بأداء سلوك في اتجاه محدد من أجل تحقيق هدف معين.',c:['الدافع','الانفعال','الإدراك','الاستجابة'],a:0},
+      {q:'دوافع فطرية عامة مشتركة بين أجناس أفراد الجنس البشري تُحافظ على حياة الإنسان.',c:['الدوافع المكتسبة','الدوافع الاجتماعية','الدوافع الفطرية','الدوافع الثانوية'],a:2},
+      {q:'دوافع تنشأ نتيجة تفاعل الفرد مع البيئة وتتأثر بعملية التنشئة الاجتماعية.',c:['الدوافع الفطرية','الدوافع الأولية','الدوافع الفسيولوجية','الدوافع المكتسبة'],a:3},
+      {q:'يُطلق عليها اسم الدوافع الأولية أو الفسيولوجية لأن الفرد يولد مزوداً بها منذ الميلاد.',c:['الدوافع المكتسبة','الدوافع الاجتماعية','الدوافع الفطرية','الدوافع الثانوية'],a:2},
+      {q:'يُطلق عليها اسم الدوافع الثانوية أو الاجتماعية بحكم تأثير المجتمع على الفرد.',c:['الدوافع الفطرية','الدوافع المكتسبة','الدوافع الفسيولوجية','الدوافع الأولية'],a:1},
+      {q:'دوافع الجوع والعطش والراحة؛ هي دوافع تهدف إلى:',c:['المحافظة على النوع البشري','المحافظة على بقاء الفرد','إشباع الدوافع الاجتماعية','تحقيق التوازن النفسي'],a:1},
+      {q:'دوافع الجنس والأمومة؛ تهدف إلى:',c:['المحافظة على بقاء الفرد','المحافظة على النوع البشري','إشباع حاجة الانتماء','تحقيق الأمن والاستقرار'],a:1},
+      {q:'دافع يشترك فيه الإنسان والحيوان؛ وهو امتلاك مسكن مريح والابتعاد عن التنقل المستمر.',c:['دافع الأمن','دافع الانتماء','دافع الحاجة إلى السكن والاستقرار','دافع تجنب الخطر'],a:2},
+      {q:'الإنسان منذ ولادته يتجنب مصادر الخطر لتحقيق الأمن وفق فطرته، بل حتى الحيوان يفعل ذلك.',c:['دافع البقاء','دافع تجنب الخطر','دافع الأمومة','دافع السكن'],a:1},
+      {q:'دوافع تجنب البرد أو الحر، ودافع الإخراج، ودافع تجنب الألم الجسمي؛ تُصنّف ضمن:',c:['الدوافع المكتسبة','الدوافع الاجتماعية','الدوافع الفطرية الأخرى','الدوافع الثانوية'],a:2},
+      {q:'أثبتت التجربة على الفئران أن هذا الدافع هو الأقوى لأنه يجعل الأم تضحي بكل شيء من أجل أبنائها.',c:['دافع الجوع','دافع العطش','دافع تجنب الخطر','دافع الأمومة'],a:3},
+      {q:'السبب الرئيسي لاستخدام العلماء الحيوانات في تجاربهم النفسية والطبية هو:',c:['قلة ذكاء الحيوانات','وجود تجارب لا يمكن إجراؤها على الإنسان من الناحية الأخلاقية','صعوبة الحصول على متطوعين','أن الحيوانات أكثر استجابة للتجارب'],a:1},
+    ]
+  },
+  {
+    id:1, icon:'💡', name:'الدوافع المكتسبة',
+    questions:[
+      {q:'يعني أن يتحرر الإنسان من الخوف ويكون مطمئناً على صحته وعمله ومستقبله وأولاده ومركزه الاجتماعي.',c:['دافع الانتماء','دافع الأمن','دافع التقدير','دافع تحقيق الذات'],a:1},
+      {q:'يتعلم الإنسان من خلال الأسرة والمدرسة الشعور بالانتماء لوطنه أو قبيلته أو أسرته.',c:['دافع الأمن','دافع التفوق','دافع الانتماء','دافع الاعتبار'],a:2},
+      {q:'يتعلم الإنسان من محيطه أهمية التفوق في مجالات الحياة المختلفة والطرق المؤدية إليه والامتيازات التي سيجنيها.',c:['دافع الأمن','دافع التفوق','دافع الانتماء','دافع حب الاستطلاع'],a:1},
+      {q:'رغبة الإنسان في أن يكون معتبراً ومقدّراً ممن حوله وأنه شخص مهم في الوسط الاجتماعي الذي يعيش فيه.',c:['دافع الانتماء','دافع حب الاستطلاع','دافع التقدير والاعتبار','دافع تحقيق الذات'],a:2},
+      {q:'الرغبة الملحة في التعرف على موضوع ما، وهذا الدافع يزيد من اطلاع الفرد وتعرفه على أشياء أكثر.',c:['دافع التقدير','دافع تحقيق الذات','دافع الحب والعطف','دافع حب الاستطلاع'],a:3},
+      {q:'رغبة الفرد في تكوين علاقة تعاطف مع الآخرين (يحبهم ويحبونه).',c:['دافع الانتماء','دافع التقدير','دافع الحب والعطف','دافع حب الاستطلاع'],a:2},
+      {q:'رغبة الفرد في الاحتفاظ بما يخصه من أغراض ومستلزمات.',c:['دافع الأمن','دافع التملك','دافع الانتماء','دافع تحقيق الذات'],a:1},
+      {q:'من أقوى أنواع الدوافع وأعظمها قدراً ومكانة، لأنها تحث على التدين والتعبد انطلاقاً من فطرة الإنسان التي توجهه التوجيه الصحيح.',c:['دافع حب الاستطلاع','دافع التفوق','دافع العبادة','دافع تحقيق الذات'],a:2},
+      {q:'حاجة الفرد إلى إثبات ذاته ووجوده وسط الجماعة التي يعيش فيها سواء أسرته أو عمله أو أقرانه.',c:['دافع الانتماء','دافع التفوق','دافع التقدير','دافع تحقيق الذات'],a:3},
+      {q:'عدم إشباع دافع الأمن يجعل الشخص خائفاً من كل شيء، مما قد يسبب له:',c:['ارتفاع الدافع للتفوق','بعض الاضطرابات النفسية','زيادة دافع الانتماء','تحسين الأداء الدراسي'],a:1},
+      {q:'من المهم أن تكون أهداف الفرد في دافع تحقيق الذات:',c:['طموحة جداً بصرف النظر عن القدرات','فوق طاقته لتحقيق الإنجاز','واضحة ومعقولة وفق ما لديه من قدرات ومهارات','متطابقة مع أهداف الآخرين'],a:2},
+    ]
+  },
+  {
+    id:2, icon:'⚙️', name:'وظائف الدوافع وإدارتها',
+    questions:[
+      {q:'السلوك يظل خاملاً ما لم يحركه الدافع؛ هذا يمثل وظيفة الدافع في:',c:['توجيه السلوك نحو الهدف','إصدار السلوك','تحديد شدة الحاجة','المحافظة على استمرارية السلوك'],a:1},
+      {q:'الإنسان يتوجه في سلوكه نحو الهدف الذي يُشبع حاجته الملحة عليه؛ هذا يمثل وظيفة الدافع في:',c:['إصدار السلوك','مساعدة الفرد على اختيار الوسائل','توجيه السلوك نحو المصدر الذي يشبع الحاجة','تحديد شدة الحاجة'],a:2},
+      {q:'الطفل يسيء اختيار الوسيلة المناسبة لتحقيق الدافع بالصواب والخطأ، لكن عندما يكبر ويتعلم الحلال والحرام يختار الوسيلة المناسبة؛ هذا يمثل وظيفة الدافع في:',c:['إصدار السلوك','توجيه السلوك نحو الهدف','مساعدة الفرد على اختيار الوسائل المناسبة','المحافظة على استمرارية السلوك'],a:2},
+      {q:'كلما كانت الحاجة ملحة وشديدة كان السلوك المنبعث قوياً لإشباع الحاجة؛ هذا يمثل وظيفة الدافع في:',c:['إصدار السلوك','توجيه السلوك','تحديد شدة الحاجة','اختيار الوسائل'],a:2},
+      {q:'الدافع يعمل على مد السلوك بالطاقة اللازمة حتى يتم إشباع الحاجة بمعنى أنه يجعل الفرد مثابراً حتى يصل إلى تحقيق الحاجة؛ هذا يمثل وظيفة الدافع في:',c:['إصدار السلوك','تحديد شدة الحاجة','توجيه السلوك','المحافظة على استمرارية السلوك'],a:3},
+      {q:'الاعتراف بالدوافع كمكونات لشخصية الإنسان وعدم إنكار أي من الدوافع الموجودة؛ هذا يُعد:',c:['نتيجة من نتائج إدارة الدوافع','شرطاً من شروط إدارة الدوافع','وظيفة من وظائف الدوافع','خطأ في إدارة الدوافع'],a:1},
+      {q:'إشباع الدوافع باعتدال واتزان بعيداً عن الإسراف أو التقتير؛ هذا يُعد:',c:['نتيجة إدارة الدوافع','وظيفة من وظائف الدوافع','شرطاً من شروط إدارة الدوافع','أثراً سلبياً للدوافع'],a:2},
+      {q:'يُعتبر من العوامل المهمة في التحكم بالدوافع، وهو التغيرات البيولوجية والفسيولوجية التي تحدث في الجسم بصورة مستقلة عن التعلم، وبسببه يستطيع الفرد تأجيل إشباع بعض حاجاته.',c:['الثقافة الاجتماعية','الدين','النمو','الانفعال'],a:2},
+      {q:'يُعتبر من العوامل المهمة في التحكم بالدوافع، ويشمل كل ما تعلمه الفرد من مجتمعه سواء في محيط الأسرة أو محيط المجتمع بكل ما يحويه من عادات وتقاليد وأعراف.',c:['الدين','النمو','الثقافة الاجتماعية','الانفعال'],a:2},
+      {q:'يُعتبر من العوامل المهمة في التحكم بالدوافع، ويوجّه الناس لما فيه الخير فيبتعد المرء عن بعض الأعمال لأنها محرمة ويخشى العقاب ويطمع في الثواب.',c:['الثقافة الاجتماعية','النمو','الانفعال','الدين'],a:3},
+    ]
+  },
+  {
+    id:3, icon:'😊', name:'ماهية الانفعالات وأنواعها',
+    questions:[
+      {q:'حالة تحدث لدى الكائن الحي تصحبها تغيرات جسمية داخلية وخارجية تعبّر عن الحالة التي يعيشها في هذه اللحظة.',c:['الدافع','الإدراك','الانفعال','الانتباه'],a:2},
+      {q:'حالة تغير مفاجئ تشمل الفرد كله ولا تتيح له فرصة التكيف مع الموقف.',c:['طبيعة الدافع','طبيعة الانفعال الأولى','وظيفة الانفعال','أثر الانفعال'],a:1},
+      {q:'حالة تتعلق بالجانب النفسي يستطيع أن يصفها الإنسان.',c:['طبيعة الانفعال الأولى','طبيعة الانفعال الثانية','طبيعة الانفعال الثالثة','وظيفة الانفعال'],a:1},
+      {q:'الانفعال يُعتبر حالة مؤقتة لا تستمر طويلاً.',c:['طبيعة الانفعال الأولى','طبيعة الانفعال الثانية','طبيعة الانفعال الثالثة','وظيفة الانفعال'],a:2},
+      {q:'حالة انفعالية تتضمن التوجه الإيجابي نحو موضوع ما وتقبّله، وهو أساس التآلف بين الناس وتكوين العلاقات الإنسانية.',c:['الخوف','الحزن','الحب','الغيرة'],a:2},
+      {q:'حالة انفعالية تنتج عن وجود مثير يهدد الفرد.',c:['الحب','الغضب','الفرح','الخوف'],a:3},
+      {q:'متعة داخلية تحدث عن الاقتراب من مصدر محبب للنفس.',c:['الحزن','الغضب','الفرح والسرور','الغيرة'],a:2},
+      {q:'استجابة انفعالية يثيرها استفزاز أو تحدٍّ في محيط الفرد الخارجي أو تنتج عن رفض بعض مطالبنا وعدم تحقيقها.',c:['الحب','الحزن','الندم','الغضب'],a:3},
+      {q:'شعور بالألم نتيجة لفقدان شيء ما كان موجوداً في الماضي.',c:['الغضب','الغيرة','الحزن','الندم'],a:2},
+      {q:'شعور يحدث عندما يتوجه الانتباه أو الحب لشخص آخر مما يوجد شعوراً بالألم الداخلي، أو نتيجة لحصول شخص آخر على شيء ما يعتقد الفرد أنه الأحق به.',c:['الحزن','الغيرة','الندم','الخوف'],a:1},
+      {q:'حالة انفعالية تعكس الرغبة في استعادة الأحداث الماضية للتصرف بصورة أفضل تجاه تلك المواقف التي مضت.',c:['الحزن','الغيرة','الندم','الغضب'],a:2},
+      {q:'أي نوع من أنواع الانفعال ينتج عنه سلوك إيجابي.',c:['الانفعال المرتبط بسلوك سلبي','الانفعال المرتبط بسلوك إيجابي','الانفعال المزمن','الانفعال الفسيولوجي'],a:1},
+      {q:'أي نوع من أنواع الانفعال ينتج عنه سلوك سلبي غير لائق اجتماعياً.',c:['الانفعال المرتبط بسلوك إيجابي','الانفعال المرتبط بسلوك سلبي','الانفعال المؤقت','الانفعال الصحي'],a:1},
+    ]
+  },
+  {
+    id:4, icon:'🔎', name:'مظاهر الانفعال ومستوياته',
+    questions:[
+      {q:'التعبير اللفظي للشخص عما يشعر به من أحاسيس؛ هذا يمثل المظهر:',c:['الجسمية الخارجية','الفسيولوجية الداخلية','الشعور والإدراك الشخصي','السلوكي'],a:2},
+      {q:'التعبيرات الجسمية الخارجية المتمثلة في إيماءات الرأس ووضعه وتعبيرات الوجه وحركاته وإشارات اليدين؛ هذه تمثل المظاهر:',c:['الفسيولوجية الداخلية','الشخصية','الجسمية الخارجية','السلوكية اللفظية'],a:2},
+      {q:'كل المتغيرات الداخلية لجسم الإنسان المرتبطة بالنشاط الفسيولوجي، بمعنى أن جسم الإنسان يتفاعل بصور مختلفة مع اختلاف الانفعالات؛ هذه تمثل المظاهر:',c:['الجسمية الخارجية','الشخصية','الفسيولوجية الداخلية','السلوكية'],a:2},
+      {q:'لغة الجسد هي:',c:['الكلام اللفظي بالأصوات','مجموعة الإيماءات والإشارات التي تعبّر عنها الحواس بهدف إيصال الرسائل بدون استخدام الألفاظ','التعبيرات الوجهية فقط','حركات اليدين فقط'],a:1},
+      {q:'الانفعال ينشأ من موقف معين وهذا الموقف تصاحبه فكرة؛ هذا يمثل المستوى:',c:['الجسمية','السلوكية','المعرفية','الفسيولوجية'],a:2},
+      {q:'حالة بدنية داخلية تصاحب الموقف مثل اضطراب القولون العصبي والمعدة عند الحزن الشديد؛ هذا يمثل المستوى:',c:['المعرفية','الجسمية','السلوكية','الاجتماعية'],a:1},
+      {q:'حالة بدنية خارجية تصاحب الموقف مثل البكاء عند الحزن؛ هذا يمثل المستوى:',c:['المعرفية','الجسمية','السلوكية','الانفعالية'],a:2},
+      {q:'الخوف من بعض الحيوانات المخيفة فعلاً، والخوف من الوقوع في المعاصي والجرائم، وأسمى أنواعه الخوف من الله عز وجل؛ كل هذه تُصنّف ضمن:',c:['الخوف المرضي','الفوبيا','الخوف الطبيعي','الخوف غير الطبيعي'],a:2},
+      {q:'الخوف من الناس أو الظلام أو بعض الحيوانات غير المخيفة أو المصاعد، وهو خوف يؤثر على حياة الإنسان ويعيقها.',c:['الخوف الطبيعي','الخوف المرضي (الفوبيا)','الخوف الفطري','الخوف الواقعي'],a:1},
+      {q:'يُعد انفعال الندم أحد شروط التوبة النصوح الصادقة من الذنوب والمعاصي، فبدونه:',c:['تتحقق التوبة بشكل أسرع','لا تتحقق التوبة','يزداد الإيمان','تخف درجة الذنب'],a:1},
+    ]
+  },
+  {
+    id:5, icon:'📈', name:'النمو الانفعالي ووسائل ضبط الانفعالات',
+    questions:[
+      {q:'في مرحلة الرضاعة، انفعالات الطفل تكون عامة ولا ترتبط إلا بتلبية حاجاته الأساسية كالرضاعة والنظافة والنوم؛ هذا يعني:',c:['لا يملك الرضيع انفعالات','الرضيع يملك أنواعاً بسيطة من الانفعالات فقط','انفعالات الرضيع متطورة ومعقدة','الرضيع لا يبكي إلا من الجوع فقط'],a:1},
+      {q:'في مرحلة الطفولة المبكرة (2-6 سنوات)، يؤدي الوالدان دوراً كبيراً في:',c:['تعليم الطفل القراءة والكتابة','ترويض الانفعالات وضبطها','تنمية الدوافع الفطرية','تعليم الطفل مهارات التفكير'],a:1},
+      {q:'في مرحلة الطفولة المتأخرة (6-12 سنة)، تتغير الموضوعات التي تثير الانفعالات عن المرحلة السابقة. مثاله:',c:['الطفل يبكي من الجوع','الطفل يخاف من الاختبار الذي لم يكن موجوداً وهو صغير','الطفل يضحك بدون سبب','الطفل ينام مبكراً'],a:1},
+      {q:'في مرحلة المراهقة، تتحول الانفعالات وفقاً للحالة المزاجية التي يحكمها العامل الهرموني وبشكل خاص لدى:',c:['الأولاد فقط','الفتيات بشكل خاص','الجنسين بالتساوي','الأطفال الصغار'],a:1},
+      {q:'يؤدي الحب دوراً رئيساً في حياة البشر، والمهم في انفعال الحب هو:',c:['شدة المشاعر تجاه الآخر','كيفية توجيه هذا الحب نحو الجوانب المشروعة','عدد الأشخاص الذين نحبهم','مدة استمرار هذا الشعور'],a:1},
+      {q:'الغضب الذي نهى عنه الشرع هو:',c:['الغضب لله انتهاكاً لمحارمه','الغضب دفاعاً عن النفس والغير في ذات الله','الغضب انتقاماً للنفس','الغضب لحماية الوطن'],a:2},
+      {q:'الغضب يولد العداوة والبغضاء بين الناس لأن الغاضب عند الانفعال:',c:['يتحكم في أقواله وأفعاله بشكل جيد','لا يتحكم في أقواله وأفعاله مما يؤدي إلى حقد دائم ونزاع مستمر','يصبح أكثر حكمة في قراراته','يتصرف بحكمة بالغة'],a:1},
+      {q:'وسيلة للتغلب على الغضب تستند إلى الحديث النبوي: "إذا غضب أحدكم وهو قائم فليجلس، فإن ذهب عنه الغضب وإلا فليضطجع"، وهي وسيلة:',c:['البحث عن أعذار للآخرين','الخروج من المكان','تغيير الحركة أو الوضوء','الصمت عند الغضب'],a:2},
+      {q:'وسيلة للتغلب على الغضب تعتمد على: صرف النظر عن موضوع الانفعال لاستهلاك الطاقة الانفعالية.',c:['الاضطجاع','البحث عن أعذار للآخرين','الوضوء','إشغال النفس بأي عمل آخر أو موضوع مغاير لموضوع انفعالك'],a:3},
+      {q:'الغضب المستمر يؤدي إلى الإصابة ببعض الأمراض الجسمية كـ:',c:['الحساسية والربو','السكر وضغط الدم والصداع والقولون العصبي وقرحة المعدة','الضعف العام فقط','فقدان الذاكرة'],a:1},
+    ]
+  },
+  {
+    id:6, icon:'📖', name:'ماهية التعلم وأساليبه',
+    questions:[
+      {q:'كل ما يكتسبه الفرد من معلومات ومعارف وأفكار واتجاهات وعواطف وميول وعادات ومهارات، وهي عملية مستمرة مدى الحياة.',c:['الإدراك','الانتباه','التعلم','التذكر'],a:2},
+      {q:'التعلم الذي يتم داخل المؤسسات التعليمية كالمدارس والجامعات على اختلاف أنواعها ومستوياتها.',c:['التعلم غير المقصود','التنشئة الاجتماعية','التعلم الاجتماعي','التعلم النظامي'],a:3},
+      {q:'التعلم الذي يتم داخل الأسرة من خلال العلاقات الاجتماعية المختلفة كالأصدقاء أو زملاء المدرسة أو زملاء العمل.',c:['التعلم النظامي','التنشئة الاجتماعية','التعلم غير المقصود','التعلم الإجرائي'],a:1},
+      {q:'كل ما يسمعه الفرد أو يشاهده في أثناء ممارسته متطلبات حياته اليومية.',c:['التعلم النظامي','التنشئة الاجتماعية','التعلم غير المقصود','التعلم الشرطي'],a:2},
+      {q:'شرط أساسي للتعلم يتمثل في التغيرات البيولوجية والفسيولوجية في بنية الإنسان مستقلاً عن التعلم والتدريب والخبرة.',c:['الدافعية','التدريب','النضج','الإدراك'],a:2},
+      {q:'حالة داخلية (سبب داخلي) عند المتعلم تدفعه باستمرار للانتباه وبذل الجهد والنشاط نحو الموقف التعليمي بما يحقق هدفه من التعلم.',c:['النضج','التدريب','الدافعية','التعزيز'],a:2},
+      {q:'ضروري لإتقان المهارة بعد تعلمها، وبدونه لن تثمر أي وسائل أخرى؛ مثال: لا يمكن تعلم قيادة السيارة بزيادة الدافعية فقط أو بتقديم معلومات نظرية.',c:['النضج','الدافعية','التدريب','التعزيز'],a:2},
+      {q:'أسلوب تعلم ارتبط اسمه بالعالم بافلوف، يقوم على تقديم مثير محايد مقترناً بمثير طبيعي حتى يستجيب الكائن الحي للمثير المحايد وحده.',c:['التعلم الإجرائي','التعلم الاجتماعي','التعلم الشرطي','التعلم بالمحاولة والخطأ'],a:2},
+      {q:'اكتشفت الباحثة ماري كوفر جونز علاجاً للمخاوف غير الواقعية (الفوبيا) عن طريق إقران الشيء المخيف شرطياً بمشاعر مريحة؛ هذا يُسمى:',c:['الاشراط الشرطي','الإشراط المضاد','الكف','التعزيز السلبي'],a:1},
+      {q:'كل ما يتبع الاستجابة الإجرائية ويؤدي إلى زيادة احتمالية تكرار تلك الاستجابة في المستقبل، ومن أنواعه: الطعام والثناء والحلوى والهدايا والنقود.',c:['العقاب','التعزيز','الكف','الإشراط'],a:1},
+      {q:'أسلوب تعلم يرى أننا نتعلم من مراقبتنا لسلوك الآخرين. صاحبه العالم ألبرت باندورا.',c:['التعلم الشرطي','التعلم الإجرائي','التعلم الاجتماعي (المحاكاة)','التعلم بالمحاولة والخطأ'],a:2},
+      {q:'أثبتت تجربة باندورا الشهيرة على الأطفال أن الأطفال الذين شاهدوا نماذج عنيفة:',c:['أصبحوا أكثر هدوءاً','قلّدوا ما شاهدوا وأصبحوا عنيفين','لم يتأثروا بما شاهدوا','أصبحوا خائفين فقط'],a:1},
+      {q:'أسلوب تعلم كشف عنه ثورندايك، يرى أن التعلم يمكن أن يتم عن طريق القيام بعدد من المحاولات حتى يتوصل المتعلم إلى الاستجابة الصحيحة.',c:['التعلم الشرطي','التعلم الاجتماعي','التعلم الإجرائي','التعلم بالمحاولة والخطأ'],a:3},
+      {q:'في التعلم بالمحاولة والخطأ، تتناقص المحاولات الخاطئة تدريجياً في كل مرة وصولاً إلى:',c:['الاستسلام وترك المهمة','المحاولات الناجحة','التعلم الآني والفوري','زيادة الأخطاء'],a:1},
+    ]
+  },
+  {
+    id:7, icon:'🧩', name:'العمليات المساهمة في التعلم',
+    questions:[
+      {q:'استجابة الجهاز العصبي للمنبهات المختلفة عن طريق الحواس المنتشرة في أنحاء الجسم.',c:['الإدراك','الانتباه','الإحساس','التذكر'],a:2},
+      {q:'إحساسات موجودة في العضلات والمفاصل والعظام تجعلنا نحس بالضغط والجهد والتعب وثقل الأجسام وعن وضع الجسم وتوازنه.',c:['الإحساسات الخارجية','الإحساسات الحشوية','الإحساسات العضلية أو الحركية','الإحساسات البصرية'],a:2},
+      {q:'العملية العقلية التي نتعرف من خلالها على ما حولنا عن طريق التنبيهات الحسية التي ترد لنا باستخدام حواسنا.',c:['الإحساس','الانتباه','الإدراك','التذكر'],a:2},
+      {q:'عندما ترى شخصاً قادماً إليك فهذا إحساس، أما عندما تعرف أنه صديقك فهذا:',c:['إحساس','انتباه','إدراك','تذكر'],a:2},
+      {q:'الفرد في مكان هادئ منعش جذاب يختلف إدراكه للأشياء عندما يكون في مكان صخب منفر؛ هذا يمثل أثر عامل:',c:['الحاجات والدوافع الشخصية','نوع المحيط على الإدراك','القيم الشخصية','الانفعالات والضغوط'],a:1},
+      {q:'الشخص العطشان يرى السراب ماءً؛ هذا يمثل تأثير عامل:',c:['نوع المحيط','الانفعالات والضغوط','الحاجات والدوافع الشخصية','الحالة الجسمية'],a:2},
+      {q:'قيم الشخص ومُثله العليا لا تحدد سلوكه فقط وإنما تؤثر أيضاً في إدراكه؛ هذا يمثل أثر عامل:',c:['نوع المحيط','الانفعالات والضغوط','الحاجات الشخصية','القيم الشخصية'],a:3},
+      {q:'الغاضب يرى عيوب خصمه وتظهر جميع سلبياته ما لا يراه في حالة هدوئه؛ هذا يمثل أثر عامل:',c:['نوع المحيط','الحاجات الشخصية','الانفعالات والضغوط','الحالة الجسمية'],a:2},
+      {q:'إدراك المثيرات المتقاربة كوحدات مستقلة منفصلة عن المجال الذي تُعرض فيه.',c:['قانون التشابه','قانون الاستمرار','قانون التقارب','الخداع البصري'],a:2},
+      {q:'إدراك الأشياء المتشابهة قبل أن ندرك الأشياء المختلفة.',c:['قانون التقارب','قانون التشابه','قانون الاستمرار','الخداع البصري'],a:1},
+      {q:'يدرك الفرد المثيرات التي تكون استمراراً لبعضها على أنها وحدة إدراكية متكاملة.',c:['قانون التقارب','قانون التشابه','قانون الاستمرار','الخداع البصري'],a:2},
+      {q:'نحن ندرك الخط العمودي أطول من الأفقي وهما متساويان في الواقع؛ هذا مثال على:',c:['قانون التقارب','قانون التشابه','قانون الاستمرار','الخداع البصري العمودي والأفقي'],a:3},
+      {q:'حضور الذكريات في الذهن دون أن يكون هناك سبب واضح لذلك.',c:['الاستدعاء','التعرف','الاسترجاع التلقائي','الانتباه'],a:2},
+      {q:'القيام بالتذكر المتعمد أو استرجاع الذكريات لأشياء غير ماثلة أمام الحواس عند وجود مثيرات تتطلب استدعاء تلك الذكريات.',c:['الاسترجاع التلقائي','الاستدعاء','التعرف','الإدراك'],a:1},
+      {q:'معرفة الأشياء الماثلة أمامنا بناءً على ما سبق لنا أن اكتسبناه من تجاربنا السابقة.',c:['الاسترجاع','الاستدعاء','التعرف','الانتباه'],a:2},
+      {q:'العملية التي يتم بمقتضاها توجيه الذهن إلى شيء ما.',c:['الإدراك','الإحساس','التذكر','الانتباه'],a:3},
+      {q:'شرط الانتباه الجيد أن يكون:',c:['موجهاً لأكثر من شيء في آن واحد','موجهاً لشيء واحد فقط','متقطعاً ومتقطعاً بصفة منتظمة','طويل الأمد ومستمراً'],a:1},
+    ]
+  },
+  {
+    id:8, icon:'🧠', name:'الذكاء',
+    questions:[
+      {q:'القدرة على الفهم والتكيف مع البيئة المحيطة باستخدام تركيبة من القدرات الموروثة والمتعلمة من خلال الخبرة.',c:['الإدراك','التذكر','الذكاء','الانتباه'],a:2},
+      {q:'في عام 1900م طلب وزير التربية والتعليم الفرنسي من هذا العالم تصميم مقياس للذكاء لتحديد الطلبة الذين لا يتمتعون بذكاء كافٍ ليكونوا في النظام المدرسي العادي.',c:['ثورندايك','سكينر','ألفريد بينيه','بافلوف'],a:2},
+      {q:'قديماً كان يُقاس الذكاء باستخدام اختبارات جسمية مثل: إعطاء المفحوصَين كرة يحملانها في يد ثم المطالبة بمعرفة أيهما أكبر وزناً، وكذلك القدرة على تحمل الألم والقدرة على التصنيف مستقيم النظر. وقد أثبت الواقع أن هذه الطرق:',c:['كانت دقيقة وناجحة','فقدت كفايتها على الأقل في قياس الذكاء وظهرت الحاجة لمقاييس مناسبة','أعطت نتائج ممتازة','لا تزال تُستخدم حتى اليوم'],a:1},
+      {q:'العالم الفرنسي المتخصص في علم النفس الذي صمّم مقياس الذكاء المشهور هو:',c:['واطسن','سكينر','باندورا','ألفريد بينيه'],a:3},
+    ]
+  }
+];
+
+// ========== STATE ==========
+let currentSection=null, currentQIdx=0, answers={}, selectedAns=null;
+
+// ========== HELPERS ==========
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function showIndex(){buildIndex();showScreen('index');}
+
+function buildIndex(){
+  const g=document.getElementById('section-grid');g.innerHTML='';
+  sections.forEach(sec=>{
+    const total=sec.questions.length;
+    const done=Object.keys(answers[sec.id]||{}).length;
+    const pct=total>0?Math.round(done/total*100):0;
+    const allDone=done===total&&total>0;
+    const d=document.createElement('div');
+    d.className='section-btn'+(allDone?' done':'');
+    d.innerHTML=`<div class="section-icon">${sec.icon}</div>
+      <div class="section-name">${sec.name}</div>
+      <div class="section-count">${total} سؤال · أُجيب على ${done}</div>
+      <div class="section-progress"><div class="section-progress-bar" style="width:${pct}%"></div></div>`;
+    d.onclick=()=>startSection(sec.id);
+    g.appendChild(d);
+  });
+}
+
+function startSection(id){
+  currentSection=sections.find(s=>s.id===id);
+  currentQIdx=0; selectedAns=null;
+  if(!answers[id]) answers[id]={};
+  document.getElementById('quiz-section-title').textContent=currentSection.name;
+  buildNavDots(); showScreen('quiz'); renderQ();
+}
+
+function buildNavDots(){
+  const c=document.getElementById('nav-dots');c.innerHTML='';
+  currentSection.questions.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='nav-dot';b.textContent=i+1;b.id='dot'+i;
+    b.onclick=()=>{currentQIdx=i;selectedAns=null;renderQ();};
+    c.appendChild(b);
+  });
+}
+
+function updateDots(){
+  currentSection.questions.forEach((_,i)=>{
+    const d=document.getElementById('dot'+i);if(!d)return;
+    d.className='nav-dot';
+    if(i===currentQIdx){d.classList.add('current');return;}
+    const a=answers[currentSection.id][i];
+    if(a===undefined)return;
+    d.classList.add(a.correct?'correct':'wrong');
+  });
+}
+
+function updateScore(){
+  const vals=Object.values(answers[currentSection.id]||{});
+  const c=vals.filter(v=>v&&v.correct).length;
+  const w=vals.filter(v=>v&&!v.correct).length;
+  document.getElementById('score-display').textContent=`✅ ${c} | ❌ ${w}`;
+}
+
+// ========== RENDER ==========
+function renderQ(){
+  updateDots();updateScore();
+  const q=currentSection.questions[currentQIdx];
+  const saved=answers[currentSection.id][currentQIdx];
+  const letters=['أ','ب','ج','د'];
+  let choicesHtml=q.c.map((ch,i)=>{
+    let cls='choice-btn';let dis='';
+    if(saved!==undefined){
+      dis='disabled';
+      if(i===q.a) cls+=' correct';
+      else if(i===saved.sel&&!saved.correct) cls+=' wrong';
+    }
+    return `<button class="${cls}" ${dis} onclick="pick(${i})">
+      <span class="choice-letter">${letters[i]}</span>${ch}</button>`;
+  }).join('');
+
+  let feedbackHtml='<div class="feedback" id="fb"></div>';
+  if(saved!==undefined){
+    const fc=saved.correct?'correct':'wrong';
+    const fi=saved.correct?'✅':'❌';
+    const fm=saved.correct?'إجابة صحيحة! 🎉':`الإجابة الصحيحة: <strong>${q.c[q.a]}</strong>`;
+    feedbackHtml=`<div class="feedback ${fc}">${fi} ${fm}</div>`;
+  }
+
+  let actHtml=`<div class="q-actions">`;
+  if(currentQIdx>0) actHtml+=`<button class="btn-prev" onclick="nav(-1)">→ السابق</button>`;
+  if(saved===undefined) actHtml+=`<button class="btn-check" id="btnCheck" onclick="check()" disabled>✔ تحقق</button>`;
+  if(currentQIdx<currentSection.questions.length-1) actHtml+=`<button class="btn-next" onclick="nav(1)">التالي ←</button>`;
+  else actHtml+=`<button class="btn-next" onclick="showResults()">النتائج 🏁</button>`;
+  actHtml+=`</div>`;
+
+  document.getElementById('question-container').innerHTML=`
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-number">السؤال ${currentQIdx+1} من ${currentSection.questions.length}</span>
+        <span class="q-section-tag">اختيار من متعدد</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="choices">${choicesHtml}</div>
+      ${feedbackHtml}
+    </div>${actHtml}`;
+  selectedAns=null;
+}
+
+function pick(i){
+  selectedAns=i;
+  document.querySelectorAll('.choice-btn').forEach((b,idx)=>b.classList.toggle('selected',idx===i));
+  const bc=document.getElementById('btnCheck');if(bc)bc.disabled=false;
+}
+
+function check(){
+  if(selectedAns===null)return;
+  const q=currentSection.questions[currentQIdx];
+  answers[currentSection.id][currentQIdx]={sel:selectedAns,correct:selectedAns===q.a};
+  renderQ();
+}
+
+function nav(d){
+  currentQIdx=Math.max(0,Math.min(currentSection.questions.length-1,currentQIdx+d));
+  selectedAns=null;renderQ();
+}
+
+function showResults(){
+  const qs=currentSection.questions;
+  let cor=0,wr=0,total=qs.length;
+  qs.forEach((_,i)=>{const a=answers[currentSection.id][i];if(a&&typeof a.correct==='boolean'){if(a.correct)cor++;else wr++;}});
+  const pct=total>0?Math.round(cor/total*100):0;
+  let icon='🏆',title='رائع! أداء متميز';
+  if(pct<50){icon='📚';title='تحتاج مزيداً من المراجعة';}
+  else if(pct<70){icon='👍';title='جيد! واصل المراجعة';}
+  else if(pct<90){icon='⭐';title='ممتاز! استمر';}
+  document.getElementById('results-icon').textContent=icon;
+  document.getElementById('results-title').textContent=title;
+  document.getElementById('results-score').textContent=`${cor}/${total}`;
+  document.getElementById('r-correct').textContent=cor;
+  document.getElementById('r-wrong').textContent=wr;
+  document.getElementById('r-pct').textContent=pct+'%';
+  showScreen('results');
+}
+
+function restartSection(){if(currentSection){delete answers[currentSection.id];startSection(currentSection.id);}}
+
+(function init(){sections.forEach(s=>{answers[s.id]={};});showScreen('welcome');})();
+</script>
+</body>
+</html>
